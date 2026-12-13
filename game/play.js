@@ -308,7 +308,7 @@ let timeLeft = 60
 const timerInt = setInterval(() => {
     timeLeft--
     timerEl.innerText = timeLeft
-    if (timeLeft <= 0) finishGame("Vaxt bitdi! Uduzdun!", "red")
+    if (timeLeft <= 0) alert("Vaxt bitdi! Uduzdun!", "red")
 }, 1000)
 const spawnInt = setInterval(() => {
     if (remainingNames.length === 0) return clearInterval(spawnInt)
