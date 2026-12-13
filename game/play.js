@@ -111,7 +111,7 @@ const moveBall = () => {
     const balls = document.querySelectorAll(".top")
     balls.forEach((e, i) => {
         e.style.right = rights[i] + "px"
-        if (rights[i] > cubsWidth - 70 && allTops[i] >= point && allTops[i] <= point+60) {
+        if (rights[i] > cubsWidth - 70 && allTops[i] >= point && allTops[i] <= point + 60) {
             totalPoints += Number(e.textContent)
             tp.textContent = totalPoints
             rights.splice(i, 1)
@@ -150,3 +150,200 @@ up.addEventListener("click", () => {
 
 const ballInterval = setInterval(createBall, 2000)
 const ballsInterval = setInterval(moveBall, 1001)
+
+
+const forCreate = document.querySelector(".for-create")
+const forPlay = document.querySelector(".for-play")
+const oyunYarat = document.querySelector(".oyun-yarat")
+const oyna = document.querySelector(".oyun-oyna")
+const q1 = document.querySelector(".q-1")
+const q2 = document.querySelector(".q-2")
+const q3 = document.querySelector(".q-3")
+const q4 = document.querySelector(".q-4")
+const q5 = document.querySelector(".q-5")
+const a11 = document.querySelector(".a-1-1")
+const a12 = document.querySelector(".a-1-2")
+const a21 = document.querySelector(".a-2-1")
+const a22 = document.querySelector(".a-2-2")
+const a31 = document.querySelector(".a-3-1")
+const a32 = document.querySelector(".a-3-2")
+const a41 = document.querySelector(".a-4-1")
+const a42 = document.querySelector(".a-4-2")
+const a51 = document.querySelector(".a-5-1")
+const a52 = document.querySelector(".a-5-2")
+const ca1 = document.querySelector(".ca1")
+const ca2 = document.querySelector(".ca2")
+const ca3 = document.querySelector(".ca3")
+const ca4 = document.querySelector(".ca4")
+const ca5 = document.querySelector(".ca5")
+const startGame = document.querySelector(".start-game")
+
+
+oyna.addEventListener("click", () => {
+    forCreate.classList.add("game-hidden")
+    forPlay.classList.remove("game-hidden")
+})
+oyunYarat.addEventListener("click", () => {
+    forPlay.classList.add("game-hidden");
+    forCreate.classList.remove("game-hidden");
+});
+
+
+const st = () => {
+    const obj1 = {
+        questions: [
+            {
+                q: q1.value,
+                a1: a11.value,
+                a2: a12.value,
+                correct: ca1.value
+            },
+            {
+                q: q2.value,
+                a1: a21.value,
+                a2: a22.value,
+                correct: ca2.value
+            },
+            {
+                q: q3.value,
+                a1: a31.value,
+                a2: a32.value,
+                correct: ca3.value
+            },
+            {
+                q: q4.value,
+                a1: a41.value,
+                a2: a42.value,
+                correct: ca4.value
+            },
+            {
+                q: q5.value,
+                a1: a51.value,
+                a2: a52.value,
+                correct: ca5.value
+            }
+        ],
+        createdBy: user.username
+    }
+    obj1.questions.forEach((h) => {
+        if (h.q.trim().length === 0) {
+            console.log("Bos yazmag olmaz")
+            return;
+        }
+        if (h.a1.trim().length === 0) {
+            console.log("bos olmaz")
+        }
+        if (h.a2.trim().length === 0) {
+            console.log("bos olmaz")
+        }
+
+        if (h.correct !== "1" || h.correct !== "2") {
+            console.log("1 yada 2 olmalidir")
+            return;
+        }
+    })
+
+    const questionGame = localStorage.getItem("questionGame") ? JSON.parse(localStorage.getItem("questionGame")) : []
+    questionGame.push(obj1)
+    localStorage.setItem("questionGame", JSON.stringify(questionGame))
+
+}
+let punt = 0;
+const findAnswer = (i, j, answer) => {
+    questions.forEach((e, index) => {
+        e.questions.forEach((f, jindex) => {
+            if (i === index && j === jindex) {
+                if (f.correct === answer) {
+                    punt++;
+                    console.log("bal: ", punt);
+                }
+            }
+
+        })
+
+    })
+
+}
+startGame.addEventListener("click", st)
+
+const questions = localStorage.getItem("questionGame") ? JSON.parse(localStorage.getItem("questionGame")) : []
+if (questions.length === 0) {
+    forPlay.innerHTML = `<h1 class="no-game">No game created yet😕</h1>`
+}
+else {
+
+    questions.forEach((e, i) => {
+        forPlay.innerHTML = forPlay.innerHTML + `
+        <div class="for-play-child">
+            <h1 class="created-by">created by: ${e.createdBy}</h1>
+            <div class="for-play-questions">
+            ${e.questions.map((q, j) => `
+                <div class="for-play-question">
+                    <span>${q.q}</span>
+                    <div class="for-play-answers">
+                        <button class="btn5 btn-same" onclick="findAnswer(${i}, ${j}, '1');">${q.a1}</button>
+                        <button class="btn6 btn-same" onclick="findAnswer(${i}, ${j}, '2');">${q.a2}</button>
+                    </div>
+                </div>
+            `).join("")}
+            </div>  
+        </div>
+    `
+
+    })
+}
+
+
+const names = ["Eli", "Veli", "Can", "Aysel", "Nigar", "Tural", "Emin"];
+let remainingNames = [...names];
+const box = document.querySelector(".sec-5")
+const inp = document.querySelector(".input-1")
+const timerEl = document.getElementById("timer")
+const scoreEl = document.getElementById("score")
+const gameOverEl = document.getElementById("game-over")
+const endText = document.getElementById("end-text")
+let words = [];
+let scoree = 0
+let timeLeft = 60
+const timerInt = setInterval(() => {
+    timeLeft--
+    timerEl.innerText = timeLeft
+    if (timeLeft <= 0) finishGame("Vaxt bitdi! Uduzdun!", "red")
+}, 1000)
+const spawnInt = setInterval(() => {
+    if (remainingNames.length === 0) return clearInterval(spawnInt)
+    const randIdx = Math.floor(Math.random() * remainingNames.length)
+    const text = remainingNames.splice(randIdx, 1)[0]
+    const bo = document.createElement("div")
+    bo.className = "word"
+    bo.innerText = text
+    bo.style.left = Math.random() * 400 + "px"
+    bo.style.top = "30px"
+    box.appendChild(bo)
+    words.push({
+        el: bo,
+        top: 30, text
+    });
+}, 2000);
+const fallInt = setInterval(() => {
+    words.forEach(item => {
+        item.top += 1.5
+        item.el.style.top = item.top + "px"
+        if (item.top >= 230) alert("Ad yerə dsdu! Uduzdun!", "red");
+    })
+}, 30)
+inp.addEventListener("input", () => {
+    const val = inp.value.trim().toLowerCase();
+    const idx = words.findIndex(w => w.text.toLowerCase() === val);
+    if (idx !== -1) {
+        words[idx].el.remove();
+        words.splice(idx, 1);
+        inp.value = "";
+        scoree += 10;
+        scoreEl.innerText = scoree;
+
+        if (remainingNames.length === 0 && words.length === 0) {
+            alert("Siyahidaki elementler bitti!")
+        }
+    }
+});
